@@ -52,6 +52,9 @@
     .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
     @keyframes slideUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(0); } }
     .animate-slide-up { animation: slideUp 0.3s ease-out; }
+    /* Select + option text brightness */
+    select { color: #f3f4f6 !important; }
+    select option { background-color: #1e2d45; color: #f3f4f6; }
     /* P0 Accessibility: visible focus rings for all interactive elements */
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [role="switch"]:focus-visible {
       outline: 2px solid #ec4899; outline-offset: 2px; border-radius: 4px;
@@ -20275,7 +20278,7 @@ ${styles}
           <Card className="p-5">
             <div className="flex flex-wrap items-end gap-4 mb-5">
               <div>
-                <label className="text-xs text-gray-400 mb-1.5 block font-medium">Filter by Segment</label>
+                <label className="text-xs text-gray-200 mb-1.5 block font-medium">Filter by Segment</label>
                 <select value={filter} onChange={e => setFilter(e.target.value)}
                   className="bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500">
                   <option value="all">All Segments ({allContacts.length} contacts)</option>
@@ -20369,14 +20372,40 @@ ${styles}
 
       const phases = [
         {
+          id: 'dashboard', num: '00', title: 'My Dashboard', tagline: 'Your daily command centre — spans all phases',
+          color: 'rose', screenLabel: 'My Dashboard', screenNav: { view: 'leads', sub: 'dashboard' },
+          overview: 'My Dashboard is not a sequential phase in the workflow — it sits across all of them. Every working day starts here. The dashboard pulls together the most important information from every area of the agent\'s work: hot signals from nurture sequences, overdue tasks on deals, today\'s calendar, unassigned drafts waiting for a routing decision, active prospect actions, and the live pipeline funnel. The agent uses it to triage what needs attention first, then navigates directly to the relevant area to act.',
+          steps: [
+            { step: 'Open My Dashboard at the start of every working day before going anywhere else. It is your single source of what is urgent, what is due, and what has changed overnight across your entire pipeline.', tag: 'Start Here' },
+            { step: 'Check Hot Signals first — this is a real-time feed of intent events from every phase of the workflow. It surfaces inbound form submissions, email replies from nurture sequences, LinkedIn ad clicks, email link clicks (×3 or more), and website visits (especially pricing pages). Each signal is tagged with the stage it came from: Inbound, Awareness, Assigned, or Deal. Act on anything tagged Inbound or a positive reply within the hour.', tag: 'Hot Signals' },
+            { step: 'Review Today\'s Calendar — confirm you are prepared for each call, demo, or meeting. For discovery calls: review the prospect\'s research record and engagement history before the call. For demos: confirm logistics and materials are ready. For deal conversations: re-read the last interaction and know your position going in.', tag: 'Calendar' },
+            { step: 'Work through Today\'s Tasks in priority order — Urgent (overdue) first, then High, then Medium. Tasks are generated from deal stages, prospect follow-up requirements, and internal actions. An overdue task is a stalled deal or relationship waiting to happen. Do not carry overdue items past 48 hours without a deliberate decision to re-schedule or close them out.', tag: 'Tasks' },
+            { step: 'Check Unassigned Drafts — companies that were researched and saved but have not yet been routed to a sequence or assigned to an agent. These are pipeline waiting to be activated. Make the routing decision for any draft older than 3 days: assign to yourself for direct outreach, or enrol in the appropriate nurture sequence.', tag: 'Unassigned Drafts' },
+            { step: 'Review My Prospects — your active assigned prospects and their latest signals. Look for any that have a new reply, a new click, or a task due today. Navigate directly to the prospect in Sales Follow-Up to act. A prospect with a hot signal and no action within the same day is a missed opportunity.', tag: 'My Prospects' },
+            { step: 'Review My Deals — your active pipeline deals and any overdue or urgent actions. Deals in Proposal Sent with no follow-up logged in 48 hours need immediate attention. Deals in Negotiation with an overdue internal task (e.g. pricing approval) need to be unblocked before the end of day.', tag: 'My Deals' },
+            { step: 'Scan the Mini Pipeline Funnel at the top of the dashboard — it shows counts by stage (Prospects, Conversations, Demo, Proposal, Negotiation, Won) and total pipeline MRR. If any stage shows zero, that stage is empty and needs filling now. A healthy pipeline has entries at every stage simultaneously.', tag: 'Pipeline Health' },
+          ],
+          signals: [
+            { label: 'Hot Signals feed', desc: 'Spans all phases. Inbound, email reply, LinkedIn click, email link click ×3+, website visit. Each tagged with its phase (Inbound / Awareness / Assigned / Deal). Inbound and Replied are always highest priority.' },
+            { label: 'Overdue task alerts', desc: 'Any task that passed its due date surfaces with a red Overdue flag. These represent stalled momentum in deals or prospects. Do not ignore them — every overdue task is a relationship cooling.' },
+            { label: 'Unassigned drafts', desc: 'Companies in research that have no routing decision. Pipeline waiting to be activated. Flag anything older than 3 days for immediate action.' },
+            { label: 'Pipeline stage gaps', desc: 'The mini funnel shows counts per stage. A zero at any stage means that part of the pipeline is empty — it will show up as a revenue gap in 4–8 weeks. Act now to fill it.' },
+            { label: 'Prospect signals', desc: 'My Prospects panel shows the latest signal or action for each assigned prospect — reply, click, appointment, or overdue task. Anything marked hot or urgent needs same-day action.' },
+          ],
+          exitCriteria: 'Not applicable — My Dashboard is a daily-use view, not a phase with an exit condition. Return to it throughout the day as new signals arrive. The goal each session is to leave with no overdue tasks unacknowledged and all hot signals actioned or scheduled.',
+          metrics: ['No metric is generated here — this view reflects metrics from all other phases', 'Use it to spot: stalled deals, cold prospects, empty pipeline stages, and unrouted drafts'],
+          tips: 'The dashboard only has value if you act on what it shows. An agent who opens it, scans it, and closes it without taking a single action has wasted the most powerful tool in the system. Every hot signal, every overdue task, every unassigned draft is a decision waiting to be made. Make the decisions here, then go execute.',
+        },
+        {
           id: 'research', num: '01', title: 'Research & Planning', tagline: 'Build your target account list',
           color: 'blue', screenLabel: 'Research & Planning', screenNav: { view: 'leads', sub: 'planning' },
           overview: 'Research & Planning is about building the list of accounts you want to go after — before any outreach begins. This phase has nothing to do with signals. It is purely about identifying the right companies using one of three approaches: finding businesses similar to your current customers, doing a direct search by segment or geography, or working from a provided list. Once found, prospects are either assigned to an agent for direct outreach or added to a nurture sequence.',
           steps: [
-            { step: 'Approach 1 — Find Similar: Go to Current Customers, find a customer that represents your ideal profile, and use "Find Similar" to identify comparable companies in the same segment or geography. Use the map view to find nearby businesses.', tag: 'Find Similar' },
-            { step: 'Approach 2 — Direct Search: Use the Research & Planning search to look for companies matching your target segment (Wine & Hospitality, B-Corp, CPG, Nonprofit), location, and size criteria directly. Build from scratch.', tag: 'Direct Search' },
+            { step: 'Approach 1 — Find Similar: Go to Current Customers, find a customer that represents your ideal profile, and use "Find Similar" to surface comparable companies in the same segment or geography. The system identifies businesses with matching characteristics to your chosen reference customer.', tag: 'Find Similar' },
+            { step: 'Approach 2 — Direct Search: Search for companies from scratch. Basic search finds by company name. Advanced search opens a full filter set — segment, geography, employee count, revenue band, B-Corp status, industry, and more — letting you build a precisely targeted list rather than browsing broadly.', tag: 'Direct Search' },
             { step: 'Approach 3 — Work a List: If a prospect list has been provided (from a campaign, event, or data purchase), import or manually enter companies into the system and begin enriching them.', tag: 'List Work' },
             { step: 'Approach 4 — Customer Conversation: During a regular account management meeting with an existing client, a new prospect can surface through the conversation — a name dropped, a referral offered, or a connected business mentioned. These are some of the highest-quality leads in the pipeline. The agent creates the new prospect directly from the customer record at that point, with the client as the source.', tag: 'Client Meeting' },
+            { step: 'Use the Map View at any point in your research to sense-check your work geographically. The map overlays your saved drafts alongside current clients, active opportunities, and existing prospects on a single view — letting you see where you already have coverage, where there are gaps, and how a new draft sits relative to your existing relationships and pipeline in that area.', tag: 'Map View' },
             { step: 'Enrich the company record: confirm segment fit, employee count, revenue band, location, and B-Corp status. Save as a draft prospect — a holding area before you commit to outreach.', tag: 'Enrich & Draft' },
             { step: 'Find the key contact — this is a mandatory step before the prospect can go anywhere. Search Apollo (or the connected enrichment source) for the primary contact at the company, typically the CEO or equivalent decision-maker for that segment. The system prompts the agent to do this before routing.', tag: 'Find Contact' },
             { step: 'If the contact is found in Apollo, pull the record directly into the prospect. If Apollo has no record, manually add the contact with name, role, and any available email or LinkedIn URL. The prospect cannot be routed without at least one contact.', tag: 'Add Contact' },
@@ -20387,6 +20416,8 @@ ${styles}
             { label: 'ICP segment match', desc: 'Primary qualification criteria: does this company fit the target segment, geography, size band, and values profile for your territory?' },
             { label: 'Similarity to existing customers', desc: 'Current customers are the best template for what good looks like. Companies that closely mirror your healthiest accounts are highest-probability prospects.' },
             { label: 'Customer conversation referral', desc: 'A name or business mentioned during an account management meeting. Often the warmest lead in the pipeline — create the prospect immediately from the customer record while the context is fresh.' },
+            { label: 'Advanced search filters', desc: 'When basic name search is too broad, advanced search lets you combine segment, geography, size, revenue, B-Corp status, and industry filters to produce a precise, targeted list.' },
+            { label: 'Map overlay', desc: 'The map shows drafts, clients, opportunities, and prospects together. Use it to spot geographic clusters, avoid overlap with existing accounts, and validate where a new draft fits in your territory.' },
             { label: 'Contact found (mandatory gate)', desc: 'A prospect cannot be routed — to nurture or to an agent — until at least one key contact is attached. Apollo lookup first; manual entry if not found.' },
             { label: 'Routing decision', desc: 'Two options only: enrol the contact into a segment-matched sequence (nurture), or assign directly to an agent for personal outreach. The system presents both options at this point.' },
           ],
@@ -20395,49 +20426,57 @@ ${styles}
           tips: 'The highest-quality prospects come from two places: your existing customers telling you who else you should talk to, and finding companies that look like your best current customers. Data-driven search and list work fill the volume — but customer conversations and referrals fill the pipeline with accounts that are already pre-sold on the relationship. Always create prospects from client meetings on the spot, before the context is lost.',
         },
         {
-          id: 'nurture', num: '02', title: 'Awareness & Nurture', tagline: 'Keep accounts warm with targeted sequences',
+          id: 'nurture', num: '02', title: 'Awareness & Nurture', tagline: 'Run sequences, read signals, act on intent',
           color: 'purple', screenLabel: 'Nurture Pool', screenNav: { view: 'leads', sub: 'prospect_pool' },
-          overview: 'Not every prospect is ready to buy immediately. The nurture pool keeps your pipeline full by running targeted email sequences in the background — ensuring your brand stays visible until the account is ready to engage. This phase is largely automated but requires the agent to monitor engagement signals and act decisively on intent before it cools.',
+          overview: 'When a contact leaves Research & Planning routed to nurture, they enter the Awareness & Nurture Pool. The agent\'s job splits into two: (1) the right sequence is running for each contact, and (2) the pool is checked daily for intent signals so that the moment a contact shows genuine interest, a human gets involved before the signal cools. The sequences run automatically — the agent\'s value is in reading what comes back and knowing when to step in.',
           steps: [
-            { step: 'Enrol the prospect in the segment-appropriate cold sequence (B-Corp, Wine & Hospitality, or Nonprofit) via Reply.io. Match the sequence to their segment for relevant messaging.', tag: 'Enrol' },
-            { step: 'Monitor email engagement signals daily — opens indicate awareness, link clicks indicate active interest, website visits indicate purchase research.', tag: 'Monitor' },
-            { step: 'Watch for reply signals — even a "not right now" is useful information. Log it and set a 90-day follow-up reminder.', tag: 'Replies' },
-            { step: 'After the initial cold sequence, move warm accounts (opened but not replied) to the nurture sequence for ongoing relationship touches at lower frequency.', tag: 'Move' },
-            { step: 'Manually escalate accounts showing strong intent to Sales Follow-Up. Don\'t wait for the sequence to complete — act when the signal is hot.', tag: 'Escalate' },
+            { step: 'At routing: the system presents the available sequences for the contact\'s segment. Choose the cold sequence (28 days / 5 touches, segment-specific: B-Corp, Wine & Hospitality, Nonprofit, Healthcare, CPG & Manufacturing) for first-time cold contacts. Choose the nurture sequence (52 days / 8 touches) for contacts who completed cold without replying but showed some engagement, or for warmer accounts that need a longer runway.', tag: 'Choose Sequence' },
+            { step: 'Once enrolled, the contact\'s engagement is tracked automatically in the pool: email opens, link clicks, replies, and website visits. Their disposition updates in real time — Active, Replied, Bounced, Finished, Unresponsive, or Opted Out.', tag: 'Auto-Track' },
+            { step: 'Check the Nurture Pool daily (Lead Management → Nurture Pool). The view sorts contacts by signal heat — Replied and high-click contacts surface at the top. Also check the Outreach Signals tab for a granular, real-time feed of individual email events across every contact in every sequence.', tag: 'Daily Check' },
+            { step: 'Disposition: Replied — escalate immediately. Do not wait. Click your agent initials on the pool entry. The system assigns the contact to you, suppresses further automated sequence emails (so you don\'t conflict your personal outreach), and moves the record to Sales Follow-Up. A confirmation shows in the app. Act within the hour.', tag: 'Replied → Escalate' },
+            { step: 'Disposition: Active with 3+ clicks or a website visit — strong intent, do not wait for the sequence to finish. Escalate to Sales Follow-Up now. Reference the specific content they clicked when you reach out.', tag: 'High Intent → Escalate' },
+            { step: 'Disposition: Active with opens only — the sequence is working and they are aware of you but not ready yet. Let it run. Continue monitoring. Do not interrupt.', tag: 'Opens Only → Wait' },
+            { step: 'Disposition: Finished (completed the full sequence without replying) — decision point. If they opened consistently (3+ opens across the sequence), re-enrol in the nurture sequence — they are reading, just not ready. If zero or minimal opens, the contact or timing is wrong. Archive with a note and revisit in 90 days.', tag: 'Finished → Decide' },
+            { step: 'Disposition: Bounced — the email address is bad. Do not re-enrol. Return to the Research phase for this company and find a new contact via Apollo or manual lookup. Flag in Data Hygiene to keep list quality above the 3% bounce ceiling.', tag: 'Bounced → Re-research' },
+            { step: 'Disposition: Opted Out — remove from all sequences. Note the date and reason if known. If the ICP fit is strong, mark for manual revisit in 6–12 months. Some opt-outs are timing, not rejection.', tag: 'Opted Out → Note' },
           ],
           signals: [
-            { label: 'Email open rate', desc: 'Cold target: 40–60%. Nurture target: 55%+. Consistently low opens = wrong contact or wrong subject line.' },
-            { label: 'Link click', desc: 'A clicked link is a strong intent signal — follow up personally the same day if possible.' },
-            { label: 'Positive reply', desc: 'Any reply that is not a hard opt-out moves to Sales Follow-Up immediately. Speed of response matters.' },
-            { label: 'Multiple opens', desc: '3+ opens of the same email = the prospect is reviewing it or sharing it internally. Act within 48 hours.' },
-            { label: 'Bounce rate', desc: 'Ceiling: 3%. Above this, list quality is degrading. Flag to admin for data hygiene review.' },
+            { label: 'Reply (any reply)', desc: 'Escalate immediately — even a "not right now" tells you timing and opens a door. Respond within the hour. This is the highest-value signal in the pool.' },
+            { label: 'Link click (3+ clicks or website visit)', desc: 'The contact is actively researching your offering. Escalate to Sales Follow-Up and reference the exact content they clicked. Same-day action required.' },
+            { label: 'Email open rate', desc: 'Cold sequences: target 40–60% (actuals: B-Corp 42%, Wine 38%, Nonprofit 35%, Healthcare 40%). Nurture: 55%+ (actual: 55%). Consistently below 30% = wrong contact or subject line — review.' },
+            { label: 'Reply rate benchmarks', desc: 'Cold sequences: target 3–8% (actuals: B-Corp 5.1%, Wine 6%, Healthcare 7%). Nurture: target 5–12% (actual: 12%). Above target = strong messaging. Below = review copy or segment fit.' },
+            { label: 'Bounce rate', desc: 'Ceiling: 3% across sequences (actuals: cold 1.2–2.1%, nurture 1.2%). Above 3% = data quality problem. Flag to admin for Data Hygiene review immediately.' },
+            { label: 'Outreach Signals tab', desc: 'Provides a granular, time-ordered feed of every email event (opened, clicked, replied, bounced) across all contacts. Check this alongside the pool view each morning.' },
           ],
-          exitCriteria: 'Account has replied positively, clicked through to the website, or shown repeated high-engagement signals that clearly indicate active interest and warrant a personalised phone or email follow-up.',
-          metrics: ['Cold positive reply rate — target: 3–8%', 'Nurture reply rate — target: 5–12%', 'Bounce rate — ceiling: <3%'],
-          tips: 'The worst thing you can do is ignore a reply or wait more than 24 hours to act on one. Intent signals are perishable. A prospect who clicked your pricing page link at 9am has probably moved on by noon if nobody reached out.',
+          exitCriteria: 'Contact has replied, clicked 3+ times, or visited the website. Agent clicks their initials on the pool entry. System suppresses automated outreach, assigns contact to agent, and moves record to Sales Follow-Up. Contact is now owned by the agent for personal outreach.',
+          metrics: ['Cold reply rate — target: 3–8% per sequence', 'Nurture reply rate — target: 5–12%', 'Cold open rate — target: 40–60%', 'Bounce rate — ceiling: <3%', 'Click rate (nurture) — 8%+ indicates strong content'],
+          tips: 'The nurture pool is not a set-and-forget system — it is a daily job. Agents who check it every morning and act within hours of a reply or click consistently outperform those who check it weekly. The sequence does the work of staying visible. The agent\'s job is to be there the moment intent appears.',
         },
         {
-          id: 'followup', num: '03', title: 'Sales Follow-Up', tagline: 'Convert warm signals into real conversations',
+          id: 'followup', num: '03', title: 'Sales Follow-Up', tagline: 'Convert warm signals and inbound into real conversations',
           color: 'amber', screenLabel: 'Sales Follow-Up', screenNav: { view: 'leads', sub: 'prospecting' },
-          overview: 'When a prospect shows intent — a reply, a click, a referral introduction, or a direct inquiry — it is time for a human touch. This is the most time-intensive phase of the sales process. The goal is to book a discovery call, qualify the account properly against BANT criteria, and convert a qualified prospect into a live deal in the pipeline.',
+          overview: 'Prospects enter Sales Follow-Up via two distinct routes — and it is important to treat them differently. Route 1: escalated from the Awareness & Nurture pool after showing intent (reply, multiple clicks, website visit). Route 2: inbound — a company submits a form or makes a direct inquiry with no prior research or nurture. Inbound leads surface immediately in My Dashboard under Hot Signals tagged "Inbound" and skip the entire research and nurture process entirely. Both routes end at the same goal: a booked discovery call, a qualified account, and a deal created in the pipeline.',
           steps: [
-            { step: 'Review the prospect\'s full engagement history before reaching out. What did they click? Which email did they open multiple times? Use this context in your first sentence.', tag: 'Review' },
-            { step: 'Make contact via the most effective channel first — phone if you have the number, then personalised email. Do not rely solely on sequence automation at this stage.', tag: 'Outreach' },
-            { step: 'Reference their signals in your opener: "I noticed you were looking at our B-Corp implementation case study..." — this instantly establishes relevance and shows you\'re paying attention.', tag: 'Personalise' },
-            { step: 'The primary goal of the first contact is to book a discovery call — 20–30 minutes. Keep the pitch short. You are selling the call, not the product.', tag: 'Book Call' },
-            { step: 'On the discovery call: qualify the account using BANT (Budget, Authority, Need, Timeline). Do more listening than talking.', tag: 'Qualify' },
-            { step: 'If qualified: create a Deal in the pipeline at "Initial Conversation" stage. Capture amount estimate, expected close date, and key contact.', tag: 'Create Deal' },
-            { step: 'If not qualified yet: move back to nurture sequence with a specific follow-up note. Never just "drop" a prospect — set a date to revisit.', tag: 'Re-nurture' },
+            { step: 'Inbound route: when a hot signal tagged "Inbound" appears on My Dashboard, this is the highest-priority action in your day. Someone reached out directly. Stop what you are doing. Review the inquiry, then make contact within the hour — not within the day. They are comparing you to others right now.', tag: 'Inbound — Act Now' },
+            { step: 'Nurture escalation route: before reaching out, review the full engagement history — which emails they opened, which links they clicked, how many website visits, and which sequence they were in. This context shapes your first sentence and makes it feel personal rather than automated.', tag: 'Review History' },
+            { step: 'Once assigned to you, this prospect\'s signals change tag in My Dashboard from "Awareness" to "Assigned" — meaning their future clicks, opens, and website visits are now your direct responsibility to act on. Own this signal feed.', tag: 'Assigned Signals' },
+            { step: 'Make contact via the most effective channel first — phone if you have the number, then a personalised email. Do not re-enrol them in an automated sequence at this stage. The automation served its purpose. This is now a human conversation.', tag: 'Personal Outreach' },
+            { step: 'For nurture-escalated prospects: reference their signals in your opener. "I noticed you were looking at our B-Corp implementation case study" is more effective than any generic opener because it is true and specific.', tag: 'Personalise' },
+            { step: 'Primary goal of first contact: book a discovery call — 20–30 minutes. You are selling the call, not the product. Keep the pitch short and the questions open.', tag: 'Book Call' },
+            { step: 'On the discovery call: qualify using BANT (Budget, Authority, Need, Timeline). Do more listening than talking. The outcome of this call determines whether they become a deal or go back to nurture.', tag: 'Qualify' },
+            { step: 'If qualified: create a Deal in the pipeline. Capture estimated value, expected close date, and the primary contact. The deal enters at Initial Conversation stage.', tag: 'Create Deal' },
+            { step: 'If not yet ready: return them to the nurture sequence with a specific note and a dated follow-up reminder. Never simply drop a prospect — timing is often the only obstacle.', tag: 'Re-nurture' },
           ],
           signals: [
-            { label: 'Discovery calls booked', desc: 'Target: 3–5 per week. Track booked vs. completed — a gap indicates no-show or scheduling problems.' },
-            { label: 'Discovery → Opportunity rate', desc: 'Target: 50–70% of completed calls → deal created. Below 50% suggests qualification gap in research phase.' },
-            { label: 'Response time to signals', desc: 'Best practice: contact within 2 hours of a click or reply signal. Same-day minimum.' },
-            { label: 'Stall threshold', desc: 'No contact attempt for 14 days = stalled prospect. Requires immediate action or archive decision.' },
+            { label: 'Inbound inquiry (highest priority)', desc: 'Surfaces in My Dashboard Hot Signals tagged "Inbound". Contact within the hour. These are the warmest leads in the system — they came to you.' },
+            { label: '"Assigned" tag in hot signals', desc: 'Once a prospect is in your Sales Follow-Up list, their signals show as "Assigned" in the dashboard. This means their activity is your direct responsibility.' },
+            { label: 'Discovery calls booked vs completed', desc: 'Target: 3–5 per week. The gap between booked and completed = no-show rate. High no-shows suggest wrong contact level or low-quality qualification.' },
+            { label: 'Discovery → Opportunity rate', desc: 'Target: 50–70% of completed calls → deal created. Below 50% = qualification gap earlier in the process.' },
+            { label: 'Stall threshold', desc: 'No contact attempt logged in 14 days = stalled prospect. Surfaces as an alert. Take action or make an archive decision — do not leave it in limbo.' },
           ],
-          exitCriteria: 'Discovery call completed successfully. Account qualifies on BANT criteria. Deal created in pipeline at Initial Conversation stage with estimated value and close date.',
-          metrics: ['Weekly discovery calls — target: 3–5 completed', 'Discovery → Opportunity conversion — target: 50–70%', 'Opportunities created per week — target: 2+'],
-          tips: 'People buy from people they like and trust. The discovery call is less about selling and more about understanding their problems deeply enough that the solution sells itself. Ask more questions than you answer. The rep who talks the most on a discovery call is usually the one who loses the deal.',
+          exitCriteria: 'Discovery call completed. Account qualifies on BANT. Deal created at Initial Conversation stage with estimated value, close date, and primary contact recorded.',
+          metrics: ['Weekly discovery calls — target: 3–5 completed', 'Discovery → Opportunity conversion — target: 50–70%', 'Opportunities created per week — target: 2+', 'Inbound response time — target: within 1 hour'],
+          tips: 'The two routes into this phase require completely different openers. Inbound leads already know who you are — match their energy and move fast. Nurture-escalated prospects need you to demonstrate that you noticed them specifically. The worst thing you can do with either is send a generic first message.',
         },
         {
           id: 'pipeline', num: '04', title: 'Deal Pipeline', tagline: 'Progress qualified opportunities to close',
@@ -20452,21 +20491,24 @@ ${styles}
             { step: 'Log every lost deal with a clear loss reason (price, competitor, no budget, timing, no decision). Patterns in loss reasons inform pitch and ICP refinements.', tag: 'Learn' },
           ],
           stages: [
-            { name: 'Initial Conversation', desc: 'Discovery call completed. Interest and basic fit confirmed. Gathering full context for solution design. BANT qualification in progress.' },
-            { name: 'Qualified to Buy', desc: 'Full BANT confirmed: budget exists, decision-maker is identified and engaged, a clear business need is established, and a realistic timeline is agreed.' },
-            { name: 'Solution Design', desc: 'Designing the specific solution package. Involves any service customisation, scoping, or technical requirements. Proposal being prepared.' },
-            { name: 'Proposal Sent', desc: 'Proposal delivered to the decision-maker. Following up on questions, addressing objections, negotiating terms and implementation timeline.' },
-            { name: 'Closed Won', desc: 'Contract signed. Handover to onboarding team. Account automatically appears in Current Customers for health monitoring and account management.' },
-            { name: 'Closed Lost / Not Now', desc: 'Deal lost to competitor, timing, or no decision. Log reason. "Not Now" accounts re-enter nurture sequence with a 90-day follow-up trigger.' },
+            { name: 'Initial Conversation', desc: 'Discovery call completed. Interest and basic fit confirmed. BANT qualification in progress. Dashboard mini-funnel shows this as "Conversations".' },
+            { name: 'Qualified to Buy', desc: 'Full BANT confirmed. Decision-maker engaged, budget exists, clear need, agreed timeline. The deal is real — time to design the solution.' },
+            { name: 'Solution Design / Demo Scheduled', desc: 'Scoping the specific solution. May include a product demo. Dashboard shows this stage as "Demo Scheduled" or "Demo". Keep it moving — this is where deals stall.' },
+            { name: 'Proposal Sent', desc: 'Proposal delivered. Follow up personally within 48 hours. Dashboard shows this as "Proposal". Do not wait for a response — chase it.' },
+            { name: 'Negotiation', desc: 'Terms, pricing, or implementation timeline under discussion. Shown as "Negotiation" in the dashboard. Know your floor before this conversation starts.' },
+            { name: 'Closed Won', desc: 'Contract signed. Handover to onboarding. Account moves automatically to Current Customers for health monitoring and account management.' },
+            { name: 'Closed Lost / Not Now', desc: 'Lost or timing issue. Log a clear reason. "Not Now" re-enters nurture with a 90-day trigger. Loss reasons feed ICP and pitch refinements over time.' },
           ],
           signals: [
+            { label: '"Deal" tag in hot signals', desc: 'Deal-stage activity (website visit, email click) surfaces in My Dashboard tagged "Deal". These are warm signals from accounts already in your pipeline — act on them that day.' },
+            { label: 'Overdue task alerts', desc: 'Any deal task that passes its due date shows as overdue in My Dashboard. Common culprits: chasing an internal approval, following up post-proposal, or logging a site visit. These are your responsibility to unblock.' },
             { label: 'Close rate', desc: 'Target: 25–30% of opportunities reach Closed Won. Below this, review proposal quality and qualification criteria.' },
-            { label: 'Avg days per stage', desc: 'Ceiling: 21 days per stage. Beyond 21 days without movement = deal is at high risk of going cold.' },
-            { label: 'Stalled threshold', desc: 'No stage update or contact logged in 14 days = stalled deal. Requires immediate action or honest pipeline cleanup.' },
+            { label: 'Avg days per stage', desc: 'Ceiling: 21 days per stage. Beyond this = deal at risk. The dashboard mini-funnel stage counts make it easy to spot where deals are piling up.' },
+            { label: 'Stalled threshold', desc: 'No stage update or contact logged in 14 days = stalled. Requires immediate action or an honest pipeline cleanup decision.' },
           ],
           exitCriteria: 'Contract signed. Deal marked Closed Won. Account automatically transitions to Current Customers for onboarding, health monitoring, and account management.',
           metrics: ['Close rate — target: 25–30%', 'Avg days in stage — ceiling: 21 days', 'EOY MRR target — see Funnel Targets for per-agent goals'],
-          tips: 'The proposal is not the end of the sale — it is the beginning of the negotiation. Always follow up personally within 48 hours of sending it, not just by automated email. The rep who follows up consistently wins more than the rep who writes the best proposal.',
+          tips: 'The proposal is not the end of the sale — it is the beginning of the negotiation. Always follow up personally within 48 hours of sending it. The rep who follows up consistently wins more than the rep who writes the best proposal. And keep your pipeline honest — a deal that has not moved in three weeks is not a deal, it is a wish.',
         },
         {
           id: 'customers', num: '05', title: 'Customer Management', tagline: 'Protect and grow existing accounts',
@@ -20493,6 +20535,7 @@ ${styles}
       ];
 
       const colorMap = {
+        rose:    { bg: 'bg-rose-500/15',    text: 'text-rose-400',    border: 'border-rose-500/30',    dot: 'bg-rose-500',    badge: 'bg-rose-500/20 text-rose-400',    num: 'bg-rose-500/20 text-rose-400 border border-rose-500/30' },
         blue:    { bg: 'bg-blue-500/15',    text: 'text-blue-400',    border: 'border-blue-500/30',    dot: 'bg-blue-500',    badge: 'bg-blue-500/20 text-blue-400',    num: 'bg-blue-500/20 text-blue-400 border border-blue-500/30' },
         purple:  { bg: 'bg-purple-500/15',  text: 'text-purple-400',  border: 'border-purple-500/30',  dot: 'bg-purple-500',  badge: 'bg-purple-500/20 text-purple-400',  num: 'bg-purple-500/20 text-purple-400 border border-purple-500/30' },
         amber:   { bg: 'bg-amber-500/15',   text: 'text-amber-400',   border: 'border-amber-500/30',   dot: 'bg-amber-500',   badge: 'bg-amber-500/20 text-amber-400',   num: 'bg-amber-500/20 text-amber-400 border border-amber-500/30' },
@@ -20700,8 +20743,9 @@ ${styles}
                 </thead>
                 <tbody>
                   {[
+                    { phase: '00 Dashboard', location: 'Lead Mgmt → My Dashboard', goal: 'Triage & act on everything urgent', signal: 'Hot signals, overdue tasks, pipeline gaps', exit: 'Daily — no single exit condition' },
                     { phase: '01 Research', location: 'Lead Mgmt → Research & Planning', goal: 'Build list + find key contact', signal: 'Contact found (mandatory gate)', exit: 'Contact attached, routed to agent or sequence' },
-                    { phase: '02 Nurture', location: 'Lead Mgmt → Nurture Pool', goal: 'Stay visible, detect intent', signal: 'Click-through or 3+ opens', exit: 'Positive reply or clear intent signal' },
+                    { phase: '02 Nurture', location: 'Lead Mgmt → Nurture Pool', goal: 'Run sequences, act on intent', signal: 'Reply or 3+ clicks / website visit', exit: 'Escalated to Sales Follow-Up' },
                     { phase: '03 Follow-Up', location: 'Lead Mgmt → Sales Follow-Up', goal: 'Book discovery call, qualify', signal: 'Positive reply, referral intro', exit: 'BANT qualified, deal created' },
                     { phase: '04 Pipeline', location: 'Accounts → Deal Management', goal: 'Progress deal to Closed Won', signal: 'Proposal opened, response received', exit: 'Contract signed — Closed Won' },
                     { phase: '05 Customers', location: 'Accounts → Current Customers', goal: 'Retain, grow, referral', signal: 'Low CSAT, renewal date approaching', exit: 'Ongoing — renewal cycle repeats' },
@@ -20900,21 +20944,21 @@ ${styles}
             <Card className="p-5">
               <div className="flex flex-wrap gap-5">
                 <div>
-                  <label className="text-xs text-gray-400 mb-1.5 block font-medium">Agent</label>
+                  <label className="text-xs text-gray-200 mb-1.5 block font-medium">Agent</label>
                   <select value={form.agent} onChange={e => setForm({...form, agent: e.target.value})}
                     className="bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-pink-500">
                     {agents.map(a => <option key={a} value={a}>{a}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 mb-1.5 block font-medium">Week</label>
+                  <label className="text-xs text-gray-200 mb-1.5 block font-medium">Week</label>
                   <select value={form.week} onChange={e => setForm({...form, week: e.target.value})}
                     className="bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-pink-500">
                     {WK_OPTIONS.map(w => <option key={w}>{w}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 mb-1.5 block font-medium">Year</label>
+                  <label className="text-xs text-gray-200 mb-1.5 block font-medium">Year</label>
                   <select value={form.year} onChange={e => setForm({...form, year: e.target.value})}
                     className="bg-dark-700 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-pink-500">
                     {['2025','2026','2027'].map(y => <option key={y}>{y}</option>)}
